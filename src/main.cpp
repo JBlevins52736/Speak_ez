@@ -3,116 +3,159 @@
 #include <lvgl.h>
 #include <TFT_eSPI.h>
 #include <ui/ui.h>
+#include <XPT2046_Touchscreen.h> // jc added
+
+// ==== Touch pins on CYD ==== // jc added
+#define TOUCH_CS 33
+#define TOUCH_CLK 25
+#define TOUCH_MOSI 32
+#define TOUCH_MISO 39 
 
 /*Don't forget to set Sketchbook location in File/Preferences to the path of your UI project (the parent foder of this INO file)*/
 
 /*Change to your screen resolution*/
-static const uint16_t screenWidth  = 320;
+static const uint16_t screenWidth = 320;
 static const uint16_t screenHeight = 240;
 
 enum { SCREENBUFFER_SIZE_PIXELS = screenWidth * screenHeight / 10 };
-static lv_color_t buf [SCREENBUFFER_SIZE_PIXELS];
+static lv_color_t buf[SCREENBUFFER_SIZE_PIXELS];
 
-TFT_eSPI tft = TFT_eSPI( screenWidth, screenHeight ); /* TFT instance */
+TFT_eSPI tft = TFT_eSPI(screenWidth, screenHeight); /* TFT instance */
+
+SPIClass touchSPI(HSPI);              // Use HSPI for touch // jc added
+XPT2046_Touchscreen touch(TOUCH_CS);  // jc added
 
 #if LV_USE_LOG != 0
 /* Serial debugging */
-void my_print(const char * buf)
-{
-    Serial.printf(buf);
-    Serial.flush();
+void my_print(const char *buf) {
+  Serial.printf(buf);
+  Serial.flush();
 }
 #endif
 
 /* Display flushing */
-void my_disp_flush (lv_display_t *disp, const lv_area_t *area, uint8_t *pixelmap)
-{
-    uint32_t w = ( area->x2 - area->x1 + 1 );
-    uint32_t h = ( area->y2 - area->y1 + 1 );
+void my_disp_flush(lv_display_t *disp, const lv_area_t *area, uint8_t *pixelmap) {
+  uint32_t w = (area->x2 - area->x1 + 1);
+  uint32_t h = (area->y2 - area->y1 + 1);
 
-    if (LV_COLOR_16_SWAP) {
-        size_t len = lv_area_get_size( area );
-        lv_draw_sw_rgb565_swap( pixelmap, len );
-    }
+  if (LV_COLOR_16_SWAP) {
+    size_t len = lv_area_get_size(area);
+    lv_draw_sw_rgb565_swap(pixelmap, len);
+  }
 
-    tft.startWrite();
-    tft.setAddrWindow( area->x1, area->y1, w, h );
-    tft.pushColors( (uint16_t*) pixelmap, w * h, true );
-    tft.endWrite();
+  tft.startWrite();
+  tft.setAddrWindow(area->x1, area->y1, w, h);
+  tft.pushColors((uint16_t *)pixelmap, w * h, true);
+  tft.endWrite();
 
-    lv_disp_flush_ready( disp );
+  lv_disp_flush_ready(disp);
+}
+
+void my_touchpad_read(lv_indev_t *indev_driver, lv_indev_data_t *data) {
+  if (touch.touched()) {
+    TS_Point p = touch.getPoint();
+
+    // Map raw touch coordinates -> screen coordinates
+    // You may need to adjust these numbers based on calibration
+    data->point.x = map(p.x, 200, 3800, 0, screenWidth);
+    data->point.y = map(p.y, 300, 3900, 0, screenHeight);
+
+    data->state = LV_INDEV_STATE_PR;
+
+    Serial.printf("LVGL touch x=%d y=%d\n", data->point.x, data->point.y);
+  } else {
+    data->state = LV_INDEV_STATE_REL;
+  }
 }
 
 /*Read the touchpad*/
-void my_touchpad_read (lv_indev_t * indev_driver, lv_indev_data_t * data)
-{
-    uint16_t touchX = 0, touchY = 0;
+// void my_touchpad_read(lv_indev_t *indev_driver, lv_indev_data_t *data) {
+//   uint16_t touchX = 0, touchY = 0;
 
-    bool touched = false;//tft.getTouch( &touchX, &touchY, 600 );
+//   bool touched = false;  //tft.getTouch( &touchX, &touchY, 600 );
 
-    if (!touched)
-    {
-        data->state = LV_INDEV_STATE_REL;
-    }
-    else
-    {
-        data->state = LV_INDEV_STATE_PR;
+//   if (!touched) {
+//     data->state = LV_INDEV_STATE_REL;
+//   } else {
+//     data->state = LV_INDEV_STATE_PR;
 
-        /*Set the coordinates*/
-        data->point.x = touchX;
-        data->point.y = touchY;
+//     /*Set the coordinates*/
+//     data->point.x = touchX;
+//     data->point.y = touchY;
 
-        Serial.print( "Data x " );
-        Serial.println( touchX );
+//     Serial.print("Data x ");
+//     Serial.println(touchX);
 
-        Serial.print( "Data y " );
-        Serial.println( touchY );
-    }
-}
+//     Serial.print("Data y ");
+//     Serial.println(touchY);
+//   }
+// }
 
 /*Set tick routine needed for LVGL internal timings*/
-static uint32_t my_tick_get_cb (void) { return millis(); }
+static uint32_t my_tick_get_cb(void) {
+  return millis();
+}
 
 
-void setup ()
-{
-    Serial.begin( 115200 ); /* prepare for possible serial debug */
-    pinMode(TFT_BL, OUTPUT);
-    digitalWrite(TFT_BL, HIGH);
-    String LVGL_Arduino = "Hello Arduino! ";
-    LVGL_Arduino += String('V') + lv_version_major() + "." + lv_version_minor() + "." + lv_version_patch();
+void setup() {
+  Serial.begin(115200); /* prepare for possible serial debug */
 
-    Serial.println( LVGL_Arduino );
-    Serial.println( "I am LVGL_Arduino" );
+  // added from GPT suggestion, enable back light
+  pinMode(TFT_BL, OUTPUT); // jc added
+  digitalWrite(TFT_BL, HIGH); // jc added
 
-    lv_init();
+  String LVGL_Arduino = "Hello Arduino! ";
+  LVGL_Arduino += String('V') + lv_version_major() + "." + lv_version_minor() + "." + lv_version_patch();
+
+  Serial.println(LVGL_Arduino);
+  Serial.println("I am LVGL_Arduino");
+
+  lv_init();
 
 #if LV_USE_LOG != 0
-    lv_log_register_print_cb( my_print ); /* register print function for debugging */
+  lv_log_register_print_cb(my_print); /* register print function for debugging */
 #endif
 
-    tft.begin();          /* TFT init */
-    tft.setRotation( 0 ); /* Landscape orientation, flipped */
+  tft.begin();        /* TFT init */
+  tft.setRotation(0); /* Landscape orientation, flipped */
 
-    static lv_disp_t* disp;
-    disp = lv_display_create( screenWidth, screenHeight );
-    lv_display_set_buffers( disp, buf, NULL, SCREENBUFFER_SIZE_PIXELS * sizeof(lv_color_t), LV_DISPLAY_RENDER_MODE_PARTIAL );
-    lv_display_set_flush_cb( disp, my_disp_flush );
+  // Init touch on its own SPI bus
+  touchSPI.begin(TOUCH_CLK, TOUCH_MISO, TOUCH_MOSI, TOUCH_CS); // jc added
+  touch.begin(touchSPI); // jc added
+  touch.setRotation(0);  // Match TFT rotation // jc added
 
-    static lv_indev_t* indev;
-    indev = lv_indev_create();
-    lv_indev_set_type( indev, LV_INDEV_TYPE_POINTER );
-    lv_indev_set_read_cb( indev, my_touchpad_read );
+  static lv_disp_t *disp;
+  disp = lv_display_create(screenWidth, screenHeight);
+  lv_display_set_buffers(disp, buf, NULL, SCREENBUFFER_SIZE_PIXELS * sizeof(lv_color_t), LV_DISPLAY_RENDER_MODE_PARTIAL);
+  lv_display_set_flush_cb(disp, my_disp_flush);
 
-    lv_tick_set_cb( my_tick_get_cb );
+  static lv_indev_t *indev;
+  indev = lv_indev_create();
+  lv_indev_set_type(indev, LV_INDEV_TYPE_POINTER);
+  lv_indev_set_read_cb(indev, my_touchpad_read);
 
-    ui_init();
+  lv_tick_set_cb(my_tick_get_cb);
 
-    Serial.println( "Setup done" );
+  ui_init();
+
+  Serial.println("Setup done");
 }
 
-void loop ()
-{
-    lv_timer_handler(); /* let the GUI do its work */
-    delay(5);
+void loop() {
+  lv_timer_handler();
+  delay(5);
 }
+
+// void loop() {
+//   lv_timer_handler(); /* let the GUI do its work */
+
+//   if (touch.touched()) {
+//     TS_Point p = touch.getPoint();
+//     Serial.printf("Touch at: x=%d y=%d\n", p.x, p.y);
+
+//     // Draw a small circle at the touch location
+//     tft.fillCircle(p.x, p.y, 3, TFT_RED);
+//   }
+
+//   delay(5);
+// }

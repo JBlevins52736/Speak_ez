@@ -5,6 +5,7 @@
 
 #ifndef _SQUARELINE_PROJECT_UI_H
 #define _SQUARELINE_PROJECT_UI_H
+#include <Arduino.h>
 
 #ifdef __cplusplus
 extern "C" {

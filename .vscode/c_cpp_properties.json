@@ -9,6 +9,7 @@
             "name": "PlatformIO",
             "includePath": [
                 "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/src",
+                "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/.pio/libdeps/esp32dev/XPT2046_Touchscreen",
                 "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/.pio/libdeps/esp32dev/lvgl",
                 "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/.pio/libdeps/esp32dev/lvgl/src",
                 "C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/libraries/SD/src",
@@ -249,6 +250,7 @@
                 "limitSymbolsToIncludedHeaders": true,
                 "path": [
                     "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/src",
+                    "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/.pio/libdeps/esp32dev/XPT2046_Touchscreen",
                     "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/.pio/libdeps/esp32dev/lvgl",
                     "C:/Users/jasen/Documents/PlatformIO/Projects/TFT touchscreen For PECS/.pio/libdeps/esp32dev/lvgl/src",
                     "C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/libraries/SD/src",

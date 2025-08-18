@@ -5,17 +5,50 @@
 
 #include "ui.h"
 
+
 void sound_button_clicked(lv_event_t * e)
 {
-	// Your code here
+    lv_obj_t* btn = (lv_obj_t*)lv_event_get_target(e);
+    if (!btn) {
+        Serial.println("[ERROR] sound_button_clicked: Button pointer is NULL.");
+        return;
+    }
+
+    lv_obj_t* label = lv_obj_get_child(btn, 0);
+    if (!label) {
+        Serial.println("[ERROR] sound_button_clicked: Label child not found.");
+        return;
+    }
+
+    const char* text = lv_label_get_text(label);
+    if (!text) {
+        Serial.println("[ERROR] sound_button_clicked: Label text is NULL.");
+        return;
+    }
+
+    // Set the main display label
+    lv_label_set_text(uic_lblCurrentSound_, text);
+
+    // Log details
+    Serial.println("=== SOUND BUTTON CLICKED ===");
+    Serial.print("→ Button Object: 0x"); Serial.println((uintptr_t)btn, HEX);
+    Serial.print("→ Label Text: "); Serial.println(text);
+    Serial.print("→ Updated ui_lblCurrentSound_ to: "); Serial.println(lv_label_get_text(uic_lblCurrentSound_));
+    Serial.println("============================\n");
 }
 
 void ui_event_BtnPrev(lv_event_t * e)
 {
-	// Your code here
+    Serial.println("=== PAGE NAVIGATION ===");
+    Serial.println("→ Prev Page Button Clicked.");
+    // Optional: Add currentPage printout here
+    Serial.println("========================\n");
 }
 
 void ui_event_BtnNext(lv_event_t * e)
 {
-	// Your code here
+    Serial.println("=== PAGE NAVIGATION ===");
+    Serial.println("→ Next Page Button Clicked.");
+    // Optional: Add currentPage printout here
+    Serial.println("========================\n");
 }

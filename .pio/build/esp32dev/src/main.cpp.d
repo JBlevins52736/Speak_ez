@@ -665,4 +665,5 @@
  .pio/libdeps/esp32dev/TFT_eSPI/Extensions/Button.h \
  .pio/libdeps/esp32dev/TFT_eSPI/Extensions/Sprite.h src/ui/ui.h \
  .pio/libdeps/esp32dev/lvgl/LVGL.h src/ui/ui_helpers.h src/ui/ui.h \
- src/ui/ui_events.h src/ui/ui_Screen1.h
+ src/ui/ui_events.h src/ui/ui_Screen1.h \
+ .pio/libdeps/esp32dev/XPT2046_Touchscreen/XPT2046_Touchscreen.h
