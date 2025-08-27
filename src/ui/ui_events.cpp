@@ -3,7 +3,7 @@
 
 #include "ui.h"
 #include "ui_config.h"
-#include "../AudioPlayer.h"
+#include "../AudioPlayerRaw.h"
 
 void sound_button_clicked(lv_event_t * e)
 {
@@ -50,8 +50,8 @@ void sound_button_clicked(lv_event_t * e)
     // Stop current playback if any
     audioPlayer.Audio_Stop();
     
-    // Update display label
-    lv_label_set_text(uic_lblCurrentSound_, selectedPhrase.displayName);
+    // Update display label to show the speech text (what's actually being spoken)
+    lv_label_set_text(uic_lblCurrentSound_, selectedPhrase.text);
     
     // Speak the selected phrase
     bool speechStarted = audioPlayer.Audio_SpeakText(selectedPhrase.text);

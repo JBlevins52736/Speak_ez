@@ -1,6 +1,6 @@
 #include "ui.h"
 #include "ui_config.h"
-#include "../AudioPlayer.h"
+#include "../AudioPlayerRaw.h"
 
 // Dynamic button arrays
 lv_obj_t * soundButtons[MAX_BUTTONS];
@@ -42,7 +42,7 @@ void ui_event_btnNextPage(lv_event_t * e) {
 
 // Calculate pagination based on available sounds
 void ui_calculate_pagination() {
-    extern AudioPlayer audioPlayer; // Access global audio player
+    extern AudioPlayerRaw audioPlayer; // Access global audio player
     
     if (audioPlayer.Audio_IsInitialized()) {
         int totalPhrases = audioPlayer.Audio_GetTotalPhrases();
@@ -142,7 +142,7 @@ void ui_destroy_dynamic_buttons() {
 
 // Update button content based on current page
 void ui_update_button_content() {
-    extern AudioPlayer audioPlayer; // Access global audio player
+    extern AudioPlayerRaw audioPlayer; // Access global audio player
     
     Serial.printf("UI: Updating button content. AudioPlayer initialized: %s\n", 
                   audioPlayer.Audio_IsInitialized() ? "YES" : "NO");

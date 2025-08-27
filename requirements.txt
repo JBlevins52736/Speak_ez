@@ -1,0 +1,5 @@
+# Python requirements for PECS Audio Generator
+gtts>=2.3.0          # Google Text-to-Speech
+pydub>=0.25.0        # Audio processing
+numpy>=1.21.0        # Numerical operations
+requests>=2.28.0     # HTTP requests (for gTTS)

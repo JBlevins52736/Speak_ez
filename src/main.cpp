@@ -5,7 +5,7 @@
 #include <TFT_eSPI.h>
 #include <ui/ui.h>
 #include <XPT2046_Touchscreen.h>
-#include <AudioPlayer.h>
+#include <AudioPlayerRaw.h>
 
 
 // ==== Touch pins on CYD ==== // jc added
@@ -161,7 +161,7 @@ void setup() {
     Serial.println("System will continue with limited functionality.");
   } else {
     Serial.println("AudioPlayer initialized successfully!");
-    audioPlayer.Audio_PrintPhraseList(); // Print discovered phrases
+    audioPlayer.Audio_PrintPhraseList(); // Print discovered sounds
   }
 
   // Initialize UI
@@ -172,10 +172,10 @@ void setup() {
   Serial.println("Setup Complete! System Ready.");
   Serial.println("================================");
   Serial.println("Instructions:");
-  Serial.println("- Create 'phrases.txt' file with your text phrases");
-  Serial.println("- Use format: 'Display Text|Text to speak' per line");
+  Serial.println("- Copy 'audio' folder with .raw files to SD card root");
+  Serial.println("- Generated from phrases.txt using Python script");
   Serial.println("- Use navigation buttons to browse pages");
-  Serial.println("- Touch phrase buttons to hear TTS speech");
+  Serial.println("- Touch phrase buttons to play raw audio");
   Serial.println("================================\n");
 }
 
@@ -194,36 +194,37 @@ void loop() {
     
     Serial.printf("Command received: '%s'\n", command.c_str());
     
-    if (command == "test" || command == "tts") {
-      Serial.println("🔊 Testing TTS with sample text...");
-      audioPlayer.Audio_TestTTS("Hello, this is a test of text to speech");
+    if (command == "test" || command == "audio") {
+      Serial.println("🔊 Testing raw audio playback...");
+      audioPlayer.Audio_TestRawAudio();
     }
-    else if (command.startsWith("say ")) {
-      // Extract text after "say " (e.g., "say Hello world")
-      String textToSpeak = command.substring(4);
-      if (textToSpeak.length() > 0) {
-        Serial.printf("🔊 Speaking: '%s'\n", textToSpeak.c_str());
-        audioPlayer.Audio_SpeakText(textToSpeak.c_str());
+    else if (command.startsWith("play ")) {
+      // Extract phrase index after "play " (e.g., "play 0")
+      String indexStr = command.substring(5);
+      int index = indexStr.toInt();
+      if (indexStr.length() > 0) {
+        Serial.printf("🔊 Playing phrase %d\n", index);
+        audioPlayer.Audio_SpeakPhraseByIndex(index);
       } else {
-        Serial.println("❌ No text provided. Use: say Hello world");
+        Serial.println("❌ No index provided. Use: play 0");
       }
     }
     else if (command == "help" || command == "?") {
       Serial.println("======================================");
-      Serial.println("🎵 TTS AUDIO COMMANDS:");
+      Serial.println("🎵 RAW AUDIO COMMANDS:");
       Serial.println("======================================");
       Serial.println("📋 Available commands:");
-      Serial.println("   test         - Test TTS with sample text");
-      Serial.println("   tts          - Same as 'test'");
-      Serial.println("   say Hello    - Speak any text after 'say'");
-      Serial.println("   say I need help - Speak longer phrases");
-      Serial.println("   stop         - Stop current speech");
+      Serial.println("   test         - Test raw audio with tones");
+      Serial.println("   audio        - Same as 'test'");
+      Serial.println("   play 0       - Play phrase by index");
+      Serial.println("   play 5       - Play phrase 5");
+      Serial.println("   stop         - Stop current audio");
       Serial.println("   help         - Show this menu");
       Serial.println("======================================");
-      Serial.println("🔌 TTS Audio Output:");
-      Serial.println("   Using ESP32 built-in DAC (GPIO 26 only)");
+      Serial.println("🔌 Raw Audio Output:");
+      Serial.println("   Using ESP32 built-in DAC (GPIO 26)");
       Serial.println("   Connect speaker between GPIO 26 and GND");
-      Serial.println("   Or use headphones for testing");
+      Serial.println("   Audio files from SD card /audio/ folder");
       Serial.println("======================================");
     }
     else if (command == "stop") {
