@@ -261,7 +261,7 @@ sdinfo        - SD card diagnostics
 ### Development
 - See `docs/SOFTWARE_ARCHITECTURE.md` for code details
 - See `docs/HARDWARE_SETUP.md` for hardware information
-- Check `CLAUDE.md` for comprehensive technical documentation
+- Check `TECHNICAL_DOCUMENTATION.md` for comprehensive technical documentation
 
 ## Support
 

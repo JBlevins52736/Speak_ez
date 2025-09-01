@@ -450,7 +450,7 @@ help/?             # Command reference (15 total commands)
 3. **HARDWARE_SETUP.md**: Detailed assembly instructions
 4. **SOFTWARE_ARCHITECTURE.md**: Technical system documentation
 5. **SERIAL_DEBUG.md**: Complete debugging reference
-6. **CLAUDE.md**: Comprehensive technical documentation
+6. **TECHNICAL_DOCUMENTATION.md**: Comprehensive technical documentation
 
 #### Repository Organization
 ```

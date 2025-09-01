@@ -278,4 +278,4 @@ help        - Command reference
 - Backward compatibility with existing audio files
 - Extensible configuration system
 
-This architecture provides a robust, maintainable foundation for assistive communication technology while maintaining real-time performance requirements.
+This architecture provides a robust, maintainable foundation for communication device applications while maintaining real-time performance requirements.
