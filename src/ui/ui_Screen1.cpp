@@ -1,6 +1,6 @@
 #include "ui.h"
 #include "ui_config.h"
-#include "../AudioPlayerRaw.h"
+#include "../audio/AudioPlayerRaw.h"
 
 // Dynamic button arrays
 lv_obj_t * soundButtons[MAX_BUTTONS];

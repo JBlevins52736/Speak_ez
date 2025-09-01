@@ -103,7 +103,9 @@ data->point.y = map(p.y, 300, 3900, 0, screenHeight);
 ```
 src/
 ├── main.cpp              # Hardware init, main loop, serial interface
-├── AudioPlayer.h/cpp     # TTS and audio management
+├── audio/                # Audio processing systems
+│   ├── AudioPlayerRaw.h/cpp  # Legacy 8-bit audio system (22kHz DAC)
+│   └── AudioDAC.h/cpp        # Advanced I²S 16-bit audio system (44.1kHz)
 └── ui/                   # LVGL-based user interface
     ├── ui_config.h       # Layout constants and configuration
     ├── ui.h/cpp         # LVGL initialization 
@@ -115,25 +117,27 @@ src/
 ### Key Library Dependencies (platformio.ini)
 - `lvgl/lvgl@^9.1.0` - Graphics library
 - `bodmer/TFT_eSPI@^2.5.0` - Display driver  
-- `XPT2046_Touchscreen` - Touch controller
-- `ESP8266SAM` - Text-to-Speech synthesis
-- `ESP8266Audio` - Audio output support
+- `XPT2046_Touchscreen` - Touch controller (GitHub direct)
+- Built-in ESP32 I²S/DAC - Audio output (no external libs required)
 
 ### SD Card Structure
 ```
 SD Card Root/
-├── phrases.txt           # Main phrase definitions
-└── sounds/              # Optional: Additional audio files
-    ├── hello.wav
-    └── thank_you.mp3
+├── audio/                # Audio files directory (REQUIRED)
+│   ├── phrase_000.raw    # Generated 16-bit PCM audio files
+│   ├── phrase_001.raw    # From Python TTS generation script
+│   ├── ...               # Up to 100 phrases supported
+│   └── audio_index.txt   # Master index (optional, auto-generated)
+└── phrases.txt           # Text definitions (optional, legacy format)
 ```
 
 ## Common Development Tasks
 
 ### Adding New Phrases
-1. Edit `/phrases.txt` on SD card
-2. Use format: `Button Text|Text to Speak`
-3. System auto-detects changes on reboot
+1. Edit `data/phrases.txt` locally using format: `Button Text|Text to Speak`
+2. Run `python python/generate_audio.py` to create audio files
+3. Copy generated `/audio/` folder to SD card root
+4. System auto-detects new files on reboot
 
 ### Modifying Grid Layout
 1. Edit `GRID_COLS` and `GRID_ROWS` in `ui_config.h`

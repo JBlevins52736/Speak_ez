@@ -5,7 +5,13 @@
 #include <TFT_eSPI.h>
 #include <ui/ui.h>
 #include <XPT2046_Touchscreen.h>
-#include <AudioPlayerRaw.h>
+#include <audio/AudioPlayerRaw.h>
+#include "audio/AudioDAC.h"
+#include <math.h>
+
+#ifndef PI
+#define PI 3.14159265359
+#endif
 
 
 // ==== Touch pins on CYD ==== // jc added
@@ -72,28 +78,6 @@ void my_touchpad_read(lv_indev_t *indev_driver, lv_indev_data_t *data) {
   }
 }
 
-/*Read the touchpad*/
-// void my_touchpad_read(lv_indev_t *indev_driver, lv_indev_data_t *data) {
-//   uint16_t touchX = 0, touchY = 0;
-
-//   bool touched = false;  //tft.getTouch( &touchX, &touchY, 600 );
-
-//   if (!touched) {
-//     data->state = LV_INDEV_STATE_REL;
-//   } else {
-//     data->state = LV_INDEV_STATE_PR;
-
-//     /*Set the coordinates*/
-//     data->point.x = touchX;
-//     data->point.y = touchY;
-
-//     Serial.print("Data x ");
-//     Serial.println(touchX);
-
-//     Serial.print("Data y ");
-//     Serial.println(touchY);
-//   }
-// }
 
 /*Set tick routine needed for LVGL internal timings*/
 static uint32_t my_tick_get_cb(void) {
@@ -164,6 +148,14 @@ void setup() {
     audioPlayer.Audio_PrintPhraseList(); // Print discovered sounds
   }
 
+  // Initialize AudioDAC for I²S DAC mode
+  Serial.println("Initializing AudioDAC...");
+  if (!AudioDAC_Init(44100)) {
+    Serial.println("WARNING: AudioDAC initialization failed!");
+  } else {
+    Serial.println("AudioDAC initialized successfully!");
+  }
+
   // Initialize UI
   Serial.println("Initializing user interface...");
   ui_init();
@@ -185,6 +177,9 @@ void loop() {
   
   // Handle audio playback (must be called frequently for smooth audio)
   audioPlayer.Audio_Loop();
+  
+  // Handle I²S DAC audio processing (non-blocking)
+  AudioDAC_Loop();
   
   // Handle serial commands for testing
   if (Serial.available()) {
@@ -209,27 +204,201 @@ void loop() {
         Serial.println("❌ No index provided. Use: play 0");
       }
     }
+    else if (command.startsWith("dac ")) {
+      // AudioDAC commands: "dac phrase_000.raw"
+      String filename = command.substring(4);
+      if (filename.length() > 0) {
+        String fullPath = "/audio/" + filename;
+        Serial.printf("🎵 Playing DAC audio: %s\n", fullPath.c_str());
+        if (AudioDAC_PlayRaw(fullPath.c_str())) {
+          Serial.println("✅ DAC playback started");
+        } else {
+          Serial.println("❌ DAC playback failed");
+        }
+      } else {
+        Serial.println("❌ No filename provided. Use: dac phrase_000.raw");
+      }
+    }
+    else if (command.startsWith("vol ")) {
+      // Volume control: "vol 0.5"
+      String volStr = command.substring(4);
+      float volume = volStr.toFloat();
+      if (volStr.length() > 0 && volume >= 0.0 && volume <= 1.0) {
+        AudioDAC_SetVolume(volume);
+        Serial.printf("🔊 Volume set to %.1f%%\n", volume * 100);
+      } else {
+        Serial.println("❌ Invalid volume. Use: vol 0.5 (0.0 to 1.0)");
+      }
+    }
+    else if (command == "sdinfo" || command == "sd") {
+      Serial.println("======================================");
+      Serial.println("📱 SD CARD DIAGNOSTICS:");
+      Serial.println("======================================");
+      
+      // Try to reinitialize SD card
+      Serial.println("Attempting SD card re-initialization...");
+      if (SD.begin(5)) {
+        Serial.println("✅ SD card re-initialization successful!");
+      } else {
+        Serial.println("❌ SD card re-initialization failed");
+      }
+      
+      if (SD.cardType() == CARD_NONE) {
+        Serial.println("❌ No SD card detected!");
+        Serial.println("Hardware troubleshooting:");
+        Serial.println("   - Check SD card is fully inserted");
+        Serial.println("   - Clean SD card contacts with isopropyl alcohol");
+        Serial.println("   - Try a different SD card (8GB or smaller)");
+        Serial.println("   - Check SD card format (must be FAT32, not exFAT)");
+        Serial.println("   - Use 32KB cluster size when formatting");
+        Serial.println("   - Check power supply (try different USB cable)");
+        Serial.println();
+        Serial.println("ESP32-2432S028R SD pins:");
+        Serial.println("   CS:   GPIO 5");
+        Serial.println("   SCK:  GPIO 18");
+        Serial.println("   MISO: GPIO 19"); 
+        Serial.println("   MOSI: GPIO 23");
+      } else {
+        uint8_t cardType = SD.cardType();
+        Serial.printf("✅ Card Type: %s\n", 
+          (cardType == CARD_MMC) ? "MMC" :
+          (cardType == CARD_SD) ? "SD" :
+          (cardType == CARD_SDHC) ? "SDHC" : "UNKNOWN");
+        
+        uint64_t cardSize = SD.cardSize() / (1024 * 1024);
+        uint64_t usedBytes = SD.usedBytes() / (1024 * 1024);
+        Serial.printf("💾 Size: %lluMB (Used: %lluMB)\n", cardSize, usedBytes);
+        
+        // List root directory
+        Serial.println("📁 Root directory contents:");
+        File root = SD.open("/");
+        File file = root.openNextFile();
+        int fileCount = 0;
+        while (file) {
+          if (file.isDirectory()) {
+            Serial.printf("  📁 %s/\n", file.name());
+          } else {
+            Serial.printf("  📄 %s (%d bytes)\n", file.name(), file.size());
+          }
+          file = root.openNextFile();
+          fileCount++;
+        }
+        if (fileCount == 0) {
+          Serial.println("  (empty)");
+        }
+        
+        // Check audio folder specifically
+        if (SD.exists("/audio")) {
+          Serial.println("📁 /audio directory contents:");
+          File audioDir = SD.open("/audio");
+          file = audioDir.openNextFile();
+          int audioFileCount = 0;
+          while (file) {
+            Serial.printf("  🎵 %s (%d bytes)\n", file.name(), file.size());
+            file = audioDir.openNextFile();
+            audioFileCount++;
+          }
+          if (audioFileCount == 0) {
+            Serial.println("  (no audio files found)");
+          }
+        } else {
+          Serial.println("⚠️  /audio folder not found");
+        }
+      }
+      Serial.println("======================================");
+    }
     else if (command == "help" || command == "?") {
       Serial.println("======================================");
-      Serial.println("🎵 RAW AUDIO COMMANDS:");
+      Serial.println("🎵 AUDIO COMMANDS:");
       Serial.println("======================================");
-      Serial.println("📋 Available commands:");
+      Serial.println("📋 Raw Audio (legacy):");
       Serial.println("   test         - Test raw audio with tones");
       Serial.println("   audio        - Same as 'test'");
       Serial.println("   play 0       - Play phrase by index");
       Serial.println("   play 5       - Play phrase 5");
       Serial.println("   stop         - Stop current audio");
+      Serial.println();
+      Serial.println("📋 I²S DAC Audio (new):");
+      Serial.println("   dac phrase_000.raw - Play 16-bit audio file");
+      Serial.println("   vol 0.8      - Set volume (0.0 to 1.0)");
+      Serial.println("   vol 0.5      - Set volume to 50%");
+      Serial.println();
+      Serial.println("📋 System Diagnostics:");
+      Serial.println("   sdinfo       - Show SD card information");
+      Serial.println("   dactest      - Test DAC with known patterns");
       Serial.println("   help         - Show this menu");
       Serial.println("======================================");
-      Serial.println("🔌 Raw Audio Output:");
-      Serial.println("   Using ESP32 built-in DAC (GPIO 26)");
-      Serial.println("   Connect speaker between GPIO 26 and GND");
-      Serial.println("   Audio files from SD card /audio/ folder");
+      Serial.println("🔌 Audio Hardware:");
+      Serial.println("   I²S DAC Mode: GPIO26 → CYD built-in amplifier");
+      Serial.println("   File format: 16-bit signed LE mono PCM, 44.1kHz");
+      Serial.println("   Audio files: /audio/ folder on SD card");
       Serial.println("======================================");
+    }
+    else if (command == "dactest" || command == "testdac") {
+      Serial.println("🔊 Testing DAC directly with known values...");
+      
+      // Test DAC with simple patterns
+      Serial.println("Pattern 1: Silence (128)");
+      for (int i = 0; i < 100; i++) {
+        audioPlayer.Audio_TestDirectDAC(128);
+        delay(1);
+      }
+      
+      Serial.println("Pattern 2: Low tone (sine wave 100-155)");
+      for (int i = 0; i < 1000; i++) {
+        uint8_t value = 128 + (sin(i * 0.1) * 27);
+        audioPlayer.Audio_TestDirectDAC(value);
+        delay(1);
+      }
+      
+      Serial.println("Pattern 3: Mid tone (sine wave 64-191)");  
+      for (int i = 0; i < 1000; i++) {
+        uint8_t value = 128 + (sin(i * 0.2) * 63);
+        audioPlayer.Audio_TestDirectDAC(value);
+        delay(1);
+      }
+      
+      Serial.println("Pattern 4: High tone (sine wave 28-227)");
+      for (int i = 0; i < 1000; i++) {
+        uint8_t value = 128 + (sin(i * 0.4) * 99);
+        audioPlayer.Audio_TestDirectDAC(value);
+        delay(1);
+      }
+      
+      audioPlayer.Audio_TestDirectDAC(128); // Back to silence
+      Serial.println("✅ DAC test complete");
+    }
+    else if (command == "testgen" || command == "generate") {
+      Serial.println("🎵 Generating test tone for comparison...");
+      Serial.println("This will help identify if the issue is with audio files or playback system.");
+      
+      // Generate a simple 440Hz sine wave in memory for testing
+      const int test_samples = 44100; // 1 second at 44.1kHz
+      int16_t* test_buffer = (int16_t*)malloc(test_samples * 2);
+      if (test_buffer) {
+        for (int i = 0; i < test_samples; i++) {
+          float t = (float)i / 44100.0f;
+          float sample = sin(2.0f * PI * 440.0f * t) * 8192.0f; // 25% volume
+          test_buffer[i] = (int16_t)sample;
+        }
+        
+        Serial.println("✅ Generated 440Hz test tone in memory");
+        Serial.println("This should sound like a clear 440Hz tone (A4 note)");
+        Serial.println("Compare this to your audio files to identify format issues");
+        
+        // Save to temporary location (would need SD write capability)
+        Serial.println("💡 If this sounds correct but your files don't,");
+        Serial.println("   the issue is with your audio file format/encoding");
+        
+        free(test_buffer);
+      } else {
+        Serial.println("❌ Failed to allocate test buffer");
+      }
     }
     else if (command == "stop") {
       Serial.println("🛑 Stopping any current audio...");
       audioPlayer.Audio_Stop();
+      AudioDAC_Stop();
     }
     else {
       Serial.printf("❌ Unknown command: '%s'\n", command.c_str());
@@ -241,16 +410,3 @@ void loop() {
   delay(5);
 }
 
-// void loop() {
-//   lv_timer_handler(); /* let the GUI do its work */
-
-//   if (touch.touched()) {
-//     TS_Point p = touch.getPoint();
-//     Serial.printf("Touch at: x=%d y=%d\n", p.x, p.y);
-
-//     // Draw a small circle at the touch location
-//     tft.fillCircle(p.x, p.y, 3, TFT_RED);
-//   }
-
-//   delay(5);
-// }

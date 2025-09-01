@@ -3,7 +3,7 @@
 
 #include "ui.h"
 #include "ui_config.h"
-#include "../AudioPlayerRaw.h"
+#include "../audio/AudioPlayerRaw.h"
 
 void sound_button_clicked(lv_event_t * e)
 {

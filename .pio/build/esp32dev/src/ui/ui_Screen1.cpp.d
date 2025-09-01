@@ -433,7 +433,7 @@
  .pio/libdeps/esp32dev/lvgl/src/lv_api_map_v9_0.h \
  .pio/libdeps/esp32dev/lvgl/src/lv_api_map_v9_1.h src/ui/ui_helpers.h \
  src/ui/ui_events.h src/ui/ui_Screen1.h src/ui/ui_config.h \
- src/ui/../AudioPlayerRaw.h \
+ src/ui/../audio/AudioPlayerRaw.h \
  C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/cores/esp32/Arduino.h \
  C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/cores/esp32/esp_arduino_version.h \
  C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/freertos/include/freertos/FreeRTOS.h \
