@@ -349,7 +349,7 @@ AudioDAC: Available heap: 123456 bytes
 
 ### Memory Usage Tracking
 ```
-AudioDAC: Free heap before allocation: 245632 bytes
+AudioDAC: Free heap before allocation: 2453bytes
 AudioDAC: Successfully allocated 441000 bytes, remaining heap: 195432 bytes
 ```
 
