@@ -4,6 +4,7 @@
 // Project name: SquareLine_Project
 
 #include "ui_helpers.h"
+#include <Arduino.h>
 
 void _ui_bar_set_property(lv_obj_t * target, int id, int val)
 {
@@ -92,12 +93,13 @@ void _ui_keyboard_set_target(lv_obj_t * keyboard, lv_obj_t * textarea)
 
 void _ui_flag_modify(lv_obj_t * target, int32_t flag, int value)
 {
+    lv_obj_flag_t lvgl_flag = (lv_obj_flag_t)flag;
     if(value == _UI_MODIFY_FLAG_TOGGLE) {
-        if(lv_obj_has_flag(target, flag)) lv_obj_remove_flag(target, flag);
-        else lv_obj_add_flag(target, flag);
+        if(lv_obj_has_flag(target, lvgl_flag)) lv_obj_remove_flag(target, lvgl_flag);
+        else lv_obj_add_flag(target, lvgl_flag);
     }
-    else if(value == _UI_MODIFY_FLAG_ADD) lv_obj_add_flag(target, flag);
-    else lv_obj_remove_flag(target, flag);
+    else if(value == _UI_MODIFY_FLAG_ADD) lv_obj_add_flag(target, lvgl_flag);
+    else lv_obj_remove_flag(target, lvgl_flag);
 }
 void _ui_state_modify(lv_obj_t * target, int32_t state, int value)
 {
@@ -125,7 +127,7 @@ void scr_unloaded_delete_cb(lv_event_t * e)
 
 {
 
-    lv_obj_t ** var = lv_event_get_user_data(e);
+    lv_obj_t ** var = (lv_obj_t **)lv_event_get_user_data(e);
     lv_obj_delete(*var);
     (*var) = NULL;
 

@@ -664,5 +664,14 @@
  .pio/libdeps/esp32dev/TFT_eSPI/Extensions/Smooth_font.h \
  .pio/libdeps/esp32dev/TFT_eSPI/Extensions/Button.h \
  .pio/libdeps/esp32dev/TFT_eSPI/Extensions/Sprite.h src/ui/ui.h \
- .pio/libdeps/esp32dev/lvgl/LVGL.h src/ui/ui_helpers.h src/ui/ui.h \
- src/ui/ui_events.h src/ui/ui_Screen1.h
+ src/ui/ui_helpers.h src/ui/ui_events.h src/ui/ui_Screen1.h \
+ src/ui/ui_config.h \
+ .pio/libdeps/esp32dev/XPT2046_Touchscreen/XPT2046_Touchscreen.h \
+ src/audio/AudioPlayerRaw.h \
+ C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/libraries/SD/src/SD.h \
+ C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/libraries/SD/src/sd_defines.h \
+ C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/esp32/include/driver/dac.h \
+ C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/driver/include/driver/dac_common.h \
+ C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/dac_types.h \
+ C:/Users/jasen/.platformio/packages/framework-arduinoespressif32/tools/sdk/esp32/include/hal/include/hal/adc_types.h \
+ src/audio/AudioDAC.h
