@@ -51,7 +51,7 @@ python/temp/
 audio/
 *.txt
 
-# Claude AI files
+# AI assistant files
 .claude/
 CLAUDE.local.md
 .claude-*
