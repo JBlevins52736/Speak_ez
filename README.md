@@ -60,7 +60,7 @@ A touchscreen-based Text-to-Speech (TTS) communication device inspired by PECS (
 │   └── SOFTWARE_ARCHITECTURE.md # Technical architecture
 ├── data/
 │   └── phrases.txt           # Source phrases for TTS generation
-└── CLAUDE.md                # Comprehensive technical documentation
+└── TECHNICAL_DOCUMENTATION.md # Comprehensive technical documentation
 ```
 
 ## Serial Commands
@@ -96,7 +96,7 @@ Connect at 115200 baud for testing:
 
 ## Technical Documentation
 
-See [CLAUDE.md](CLAUDE.md) for comprehensive technical details including:
+See [TECHNICAL_DOCUMENTATION.md](TECHNICAL_DOCUMENTATION.md) for comprehensive technical details including:
 - Complete architecture documentation
 - Hardware specifications and pin mappings
 - Software development workflow
